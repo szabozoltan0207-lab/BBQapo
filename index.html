@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BBQ Mobil App</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#120d0a;color:#fff3e8}
+header{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,#3a180b,#17100c);padding:14px;border-bottom:1px solid #3b2a20}
+h1{margin:0;font-size:22px}.sub{color:#d4b8a4;font-size:13px;margin-top:3px}
+.search{display:flex;gap:8px;margin-top:12px}
+input,select,button{border-radius:14px;border:1px solid #493426;background:#1f1712;color:#fff3e8;padding:12px;font-size:16px}
+input{flex:1;min-width:0}button{background:#f97316;color:white;font-weight:800;border:0}
+.filters{display:flex;gap:8px;overflow:auto;padding:10px 14px;background:#17100c;border-bottom:1px solid #2e2119}
+.chip{white-space:nowrap;padding:9px 12px;border-radius:999px;background:#241914;border:1px solid #493426;color:#ffd7bd}
+.chip.active{background:#f97316;color:#fff;border-color:#f97316}
+main{padding:14px 14px 90px}
+.card{background:#211713;border:1px solid #493426;border-radius:18px;margin-bottom:12px;padding:14px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.cat{font-size:12px;background:#3a2618;color:#ffd7bd;padding:5px 9px;border-radius:999px}
+.name{font-size:19px;font-weight:900;margin:6px 0}.temp{font-size:28px;font-weight:950;color:#ffd166;margin:8px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.box{background:#130e0b;border-radius:13px;padding:10px;border:1px solid #33251d}
+.label{font-size:11px;color:#c7a993;text-transform:uppercase}.value{font-size:14px;margin-top:3px}
+.tip{margin-top:10px;color:#e8c8b3;font-size:14px;line-height:1.35}
+nav{position:fixed;bottom:0;left:0;right:0;background:#1b120e;border-top:1px solid #493426;display:grid;grid-template-columns:repeat(3,1fr);padding:8px;gap:8px}
+nav button{font-size:13px;padding:10px 6px;background:#2a1c15}
+.panel{display:none}.panel.active{display:block}
+.calcbox{background:#211713;border:1px solid #493426;border-radius:18px;padding:14px}
+.calcbox input,.calcbox select{width:100%;margin:8px 0}.result{background:#130e0b;border:1px solid #493426;border-radius:14px;padding:12px;margin-top:10px;color:#ffd7bd}
+.small{color:#d4b8a4;font-size:14px;line-height:1.45}.empty{text-align:center;color:#d4b8a4;padding:30px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔥 BBQ Mobil App</h1>
+  <div class="sub">Maghő, idő, módszer, fa és gyors kereső grillezéshez</div>
+  <div class="search"><input id="q" placeholder="Keresés: brisket, csirke, oldalas..."><button onclick="clearSearch()">Töröl</button></div>
+</header>
+<section class="filters" id="filters"></section>
+<main>
+  <section id="listPanel" class="panel active"><div id="count" class="small"></div><div id="cards"></div></section>
+  <section id="calcPanel" class="panel">
+    <div class="calcbox">
+      <h2>⏱️ Idő-kalkulátor</h2>
+      <p class="small">Ez becslés. A valós időt a hús vastagsága, induló hőmérséklete és a sütő stabilitása módosítja.</p>
+      <select id="calcType"><option value="brisket">Brisket: 1,5-2 óra / kg</option><option value="pulled">Pulled pork: 1,3-1,8 óra / kg</option><option value="csirke">Egész csirke: 45-60 perc / kg</option><option value="oldalas">Oldalas: általában 5-7 óra</option></select>
+      <input id="kg" type="number" step="0.1" placeholder="Súly kg-ban, pl. 4.5">
+      <button onclick="calc()">Kiszámolom</button>
+      <div id="calcResult" class="result">Add meg a súlyt, majd nyomd meg a gombot.</div>
+    </div>
+  </section>
+  <section id="cheatPanel" class="panel"><div class="calcbox"><h2>🌡️ Gyors maghő cheat sheet</h2><p class="small">Steak rare: <b>49-52°C</b><br>Steak medium rare: <b>54-57°C</b><br>Steak medium: <b>60-63°C</b><br>Burger / darált marha: <b>71°C</b><br>Csirke mell: <b>74°C</b><br>Csirke comb/szárny: <b>80-85°C</b><br>Pulled pork: <b>92-96°C</b><br>Brisket: <b>90-96°C + szonda-puhaság</b><br>Oldalas: <b>88-95°C + hajlítási teszt</b><br>Lazac: <b>50-55°C</b></p></div></section>
+</main>
+<nav><button onclick="tab('listPanel')">🥩 Adatbázis</button><button onclick="tab('calcPanel')">⏱️ Kalkulátor</button><button onclick="tab('cheatPanel')">🌡️ Cheat sheet</button></nav>
+<script>
+const DATA = [{"hus": "Marha", "etel": "Steak - rare", "magho": "49-52°C", "modszer": "Direkt grill", "ido": "2-4 perc/oldal", "hofok": "230-300°C", "fa": "Tölgy, hickory", "tipp": "Gyors kérgezés, rövid pihentetés."}, {"hus": "Marha", "etel": "Steak - medium rare", "magho": "54-57°C", "modszer": "Direkt grill / reverse sear", "ido": "3-5 perc/oldal vagy 35-60 perc", "hofok": "230-300°C / 110-130°C", "fa": "Tölgy", "tipp": "A legjobb szaftos steak tartomány."}, {"hus": "Marha", "etel": "Tomahawk steak", "magho": "54-57°C", "modszer": "Reverse sear", "ido": "60-90 perc", "hofok": "110-130°C + kérgezés", "fa": "Tölgy, cseresznye", "tipp": "Csont mellett több ponton mérd."}, {"hus": "Marha", "etel": "Picanha", "magho": "54-60°C", "modszer": "Rotisserie / direkt grill", "ido": "25-45 perc", "hofok": "180-230°C", "fa": "Tölgy", "tipp": "Zsírsapkát érdemes megtartani."}, {"hus": "Marha", "etel": "Burger pogácsa", "magho": "71°C", "modszer": "Direkt grill / plancha", "ido": "8-12 perc", "hofok": "220-260°C", "fa": "Kevés hickory", "tipp": "Darált húsnál biztonságos célhő."}, {"hus": "Marha", "etel": "Brisket", "magho": "90-96°C", "modszer": "Low & slow BBQ", "ido": "10-16 óra", "hofok": "105-120°C", "fa": "Tölgy, hickory", "tipp": "Szonda-vajpuha állagig süsd, ne csak szám alapján."}, {"hus": "Sertés", "etel": "Tarja szelet", "magho": "68-72°C", "modszer": "Direkt + indirekt", "ido": "15-25 perc", "hofok": "180-220°C", "fa": "Alma, cseresznye", "tipp": "Zsírosabb hús, jól bírja a grillt."}, {"hus": "Sertés", "etel": "Oldalas", "magho": "88-95°C", "modszer": "Low & slow / 3-2-1", "ido": "5-7 óra", "hofok": "105-120°C", "fa": "Alma, cseresznye, hickory", "tipp": "Hajlítási teszt és csont-visszahúzódás is fontos."}, {"hus": "Sertés", "etel": "Pulled pork", "magho": "92-96°C", "modszer": "Low & slow BBQ", "ido": "8-12 óra", "hofok": "105-120°C", "fa": "Alma, hickory", "tipp": "Téphető állaghoz magasabb maghő kell."}, {"hus": "Csirke", "etel": "Mellfilé", "magho": "74°C", "modszer": "Direkt / indirekt grill", "ido": "12-20 perc", "hofok": "180-220°C", "fa": "Alma, cseresznye", "tipp": "Egyenletes vastagságra klopfolva jobb."}, {"hus": "Csirke", "etel": "Felsőcomb", "magho": "80-85°C", "modszer": "Indirekt grill", "ido": "35-55 perc", "hofok": "170-200°C", "fa": "Alma, cseresznye", "tipp": "Magasabb maghőn puhább."}, {"hus": "Csirke", "etel": "Egész csirke", "magho": "74°C mell / 82°C comb", "modszer": "Rotisserie / indirekt", "ido": "60-100 perc", "hofok": "160-190°C", "fa": "Alma, cseresznye", "tipp": "Mellben és combban is mérj."}, {"hus": "Hal", "etel": "Lazac filé", "magho": "50-55°C", "modszer": "Direkt / plank grill", "ido": "8-15 perc", "hofok": "180-220°C", "fa": "Cédrus plank, alma", "tipp": "Könnyen túlsül, figyeld a maghőt."}, {"hus": "Bárány", "etel": "Bárányborda", "magho": "57-63°C", "modszer": "Direkt grill", "ido": "6-10 perc", "hofok": "220-280°C", "fa": "Tölgy, rozmaring ág", "tipp": "Gyorsan elkészül, ne süsd túl."}, {"hus": "Vad", "etel": "Szarvas steak", "magho": "54-60°C", "modszer": "Direkt grill", "ido": "6-12 perc", "hofok": "220-280°C", "fa": "Tölgy, boróka", "tipp": "Nagyon sovány, ne süsd túl."}];
+let selected = "Mind";
+const cats = ["Mind", ...Array.from(new Set(DATA.map(x=>x.hus)))];
+function init(){const f=document.getElementById("filters");f.innerHTML=cats.map(c=>`<button class="chip ${c===selected?'active':''}" onclick="setCat('${c}')">${c}</button>`).join("");document.getElementById("q").addEventListener("input",render);render();}
+function setCat(c){selected=c;init();}
+function clearSearch(){document.getElementById("q").value="";render();}
+function render(){const q=document.getElementById("q").value.toLowerCase().trim();const rows=DATA.filter(x=>(selected==="Mind"||x.hus===selected)&&(!q||Object.values(x).join(" ").toLowerCase().includes(q)));document.getElementById("count").textContent=rows.length+" találat";const cards=document.getElementById("cards");if(!rows.length){cards.innerHTML='<div class="empty">Nincs találat. Próbálj más keresést.</div>';return;}cards.innerHTML=rows.map(x=>`<article class="card"><div class="top"><span class="cat">${x.hus}</span><span class="cat">${x.modszer}</span></div><div class="name">${x.etel}</div><div class="temp">${x.magho}</div><div class="grid"><div class="box"><div class="label">Idő</div><div class="value">${x.ido}</div></div><div class="box"><div class="label">Sütőtér</div><div class="value">${x.hofok}</div></div><div class="box"><div class="label">Fa</div><div class="value">${x.fa}</div></div><div class="box"><div class="label">Módszer</div><div class="value">${x.modszer}</div></div></div><div class="tip">💡 ${x.tipp}</div></article>`).join("");}
+function tab(id){document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));document.getElementById(id).classList.add("active");window.scrollTo({top:0,behavior:"smooth"});}
+function calc(){const kg=parseFloat(document.getElementById("kg").value);const type=document.getElementById("calcType").value;const out=document.getElementById("calcResult");if(!kg||kg<=0){out.textContent="Írj be egy érvényes súlyt kg-ban.";return;}if(type==="brisket")out.textContent=`Becsült idő: ${(kg*1.5).toFixed(1)}-${(kg*2).toFixed(1)} óra + 1-3 óra pihentetés.`;if(type==="pulled")out.textContent=`Becsült idő: ${(kg*1.3).toFixed(1)}-${(kg*1.8).toFixed(1)} óra + 1-2 óra pihentetés.`;if(type==="csirke")out.textContent=`Becsült idő: ${Math.round(kg*45)}-${Math.round(kg*60)} perc. Mell: 74°C, comb: kb. 82°C.`;if(type==="oldalas")out.textContent="Oldalasnál általában 5-7 óra 105-120°C-on. Figyeld a hajlítási tesztet is.";}
+init();
+</script>
+</body>
+</html>
